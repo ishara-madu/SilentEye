@@ -1,0 +1,27 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# Android / Gradle build outputs
+app/build/
+**/build/
+
+# Rust build artifacts (large binaries)
+rust/silenteye_core/target/
+**/target/
+
+# Signing keystores
+*.jks
+*.keystore

@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" type="image/png" href="/logo.png">
+  <title>Silent Eye</title>
+  <style>
+    :root {
+      --bg-page-light: #f2f5f9;
+      --bg-page-dark: #070a10;
+      --bg-surface-light: #ffffff;
+      --bg-surface-dark: #101622;
+      --bg-control-light: #f8fafc;
+      --bg-control-dark: #161e2e;
+      --bg-hover-light: #eef2f7;
+      --bg-hover-dark: #1e293d;
+      --bg-stage-light: #0a0e14;
+      --bg-stage-dark: #030508;
+      --border-light: #dbe2ec;
+      --border-dark: #232d40;
+      --text-primary-light: #0f172a;
+      --text-primary-dark: #f1f5f9;
+      --text-secondary-light: #64748b;
+      --text-secondary-dark: #94a3b8;
+      --accent-light: #059669;
+      --accent-dark: #10b981;
+      --danger-light: #dc2626;
+      --danger-dark: #ef4444;
+      --warn-light: #d97706;
+      --warn-dark: #f59e0b;
+
+      --bg-page: var(--bg-page-light);
+      --bg-surface: var(--bg-surface-light);
+      --bg-control: var(--bg-control-light);
+      --bg-hover: var(--bg-hover-light);
+      --bg-stage: var(--bg-stage-light);
+      --border: var(--border-light);
+      --text-primary: var(--text-primary-light);
+      --text-secondary: var(--text-secondary-light);
+      --accent: var(--accent-light);
+      --danger: var(--danger-light);
+      --warn: var(--warn-light);
+
+      @media (prefers-color-scheme: dark) {
+        --bg-page: var(--bg-page-dark);
+        --bg-surface: var(--bg-surface-dark);
+        --bg-control: var(--bg-control-dark);
+        --bg-hover: var(--bg-hover-dark);
+        --bg-stage: var(--bg-stage-dark);
+        --border: var(--border-dark);
+        --text-primary: var(--text-primary-dark);
+        --text-secondary: var(--text-secondary-dark);
+        --accent: var(--accent-dark);
+        --danger: var(--danger-dark);
+        --warn: var(--warn-dark);
+      }
+
+      @supports (color: light-dark(white, black)) {
+        --bg-page: light-dark(var(--bg-page-light), var(--bg-page-dark));
+        --bg-surface: light-dark(var(--bg-surface-light), var(--bg-surface-dark));
+        --bg-control: light-dark(var(--bg-control-light), var(--bg-control-dark));
+        --bg-hover: light-dark(var(--bg-hover-light), var(--bg-hover-dark));
+        --bg-stage: light-dark(var(--bg-stage-light), var(--bg-stage-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --text-primary: light-dark(var(--text-primary-light), var(--text-primary-dark));
+        --text-secondary: light-dark(var(--text-secondary-light), var(--text-secondary-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --danger: light-dark(var(--danger-light), var(--danger-dark));
+        --warn: light-dark(var(--warn-light), var(--warn-dark));
+      }
+
+      color-scheme: light dark;
+      accent-color: var(--accent);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    html,
+    body {
+      margin: 0;
+      block-size: 100%;
+    }
+
+    body {
+      min-block-size: 100dvb;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: safe center;
+      justify-content: space-between;
+      gap: 0.65rem 1.25rem;
+      padding-block: 0.65rem;
+      padding-inline: clamp(0.9rem, 2vw, 1.5rem);
+      background-color: var(--bg-surface);
+      border-block-end: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-inline-size: 0;
+    }
+
+    .brand-logo {
+      display: block;
+      inline-size: 28px;
+      block-size: 28px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .telemetry-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding-block: 0.26rem;
+      padding-inline: 0.65rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-control);
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+    }
+
+    .pill strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .pill[data-tone="live"] strong,
+    .pill[data-tone="rec"] strong,
+    .pill[data-tone="warn"] strong {
+      color: var(--text-primary);
+    }
+
+    .dot {
+      inline-size: 0.5rem;
+      block-size: 0.5rem;
+      border-radius: 50%;
+      background-color: var(--text-secondary);
+    }
+
+    .pill[data-tone="live"] .dot { background-color: var(--accent); }
+    .pill[data-tone="rec"] .dot { background-color: var(--danger); }
+    .pill[data-tone="warn"] .dot { background-color: var(--warn); }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 370px;
+      gap: 0.9rem;
+      padding: 0.9rem;
+      min-block-size: 0;
+      box-sizing: border-box;
+    }
+
+    @media (max-width: 960px) {
+      main {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(280px, 50dvh) auto;
+      }
+    }
+
+    .stage-card {
+      inline-size: 100%;
+      block-size: 100%;
+      min-block-size: 0;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: clip;
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto;
+    }
+
+    .stage-frame {
+      position: relative;
+      background-color: var(--bg-stage);
+      inline-size: 100%;
+      block-size: 100%;
+      min-block-size: 0;
+      overflow: clip;
+      cursor: crosshair;
+    }
+
+    .camera-off-badge {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      pointer-events: none;
+    }
+
+    .camera-off-badge[hidden] {
+      display: none;
+    }
+
+    .stage-card:fullscreen {
+      inline-size: 100vw;
+      block-size: 100dvh;
+      border: 0;
+      border-radius: 0;
+      background-color: var(--bg-stage);
+    }
+
+    #live-video {
+      position: absolute;
+      inset-block-start: 50%;
+      inset-inline-start: 50%;
+      display: block;
+      transform-origin: center center;
+      transform: translate(-50%, -50%) rotate(0deg);
+      pointer-events: auto;
+    }
+
+    .focus-ring {
+      position: absolute;
+      inline-size: 54px;
+      block-size: 54px;
+      border: 2px solid var(--accent);
+      border-radius: 50%;
+      transform: translate(-50%, -50%) scale(1.15);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .focus-ring.active {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .stage-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      padding-block: 0.55rem;
+      padding-inline: 0.85rem;
+      border-block-start: 1px solid var(--border);
+      background-color: var(--bg-surface);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .stage-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .controls-panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.95rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      overflow-y: auto;
+      min-block-size: 0;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+    }
+
+    .control-group {
+      display: grid;
+      gap: 0.3rem;
+    }
+
+    .control-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .split-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.55rem;
+    }
+
+    label,
+    .field-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .readout {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.75rem;
+      color: var(--text-primary);
+    }
+
+    button {
+      font: inherit;
+      font-size: 0.8125rem;
+      color: var(--text-primary);
+      min-block-size: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-control);
+      box-sizing: border-box;
+      cursor: pointer;
+      font-weight: 600;
+      padding-inline: 0.75rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .stage-actions button {
+      min-block-size: 30px;
+      font-size: 0.75rem;
+      padding-inline: 0.6rem;
+    }
+
+    button:hover:not(:disabled) {
+      border-color: var(--accent);
+      background-color: var(--bg-hover);
+    }
+
+    button:disabled,
+    input:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    :where(button, input, [role="option"]):focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    button.record-btn {
+      min-block-size: 42px;
+      background-color: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    button.record-btn:hover:not(:disabled) {
+      background-color: var(--danger);
+      filter: brightness(1.08);
+    }
+
+    button.record-btn[aria-pressed="true"] {
+      background-color: var(--text-primary);
+      border-color: var(--text-primary);
+      color: var(--bg-page);
+    }
+
+    button.toggle-btn[aria-pressed="true"] {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    button.toggle-btn[aria-pressed="true"]:hover:not(:disabled) {
+      background-color: var(--accent);
+      filter: brightness(1.06);
+    }
+
+    /* Custom sleek popover dropdown */
+    .cselect-wrap {
+      position: relative;
+      display: grid;
+    }
+
+    .cselect-trigger {
+      inline-size: 100%;
+      justify-content: space-between;
+      text-align: start;
+      font-weight: 500;
+      padding-inline: 0.75rem;
+    }
+
+    .cselect-trigger .cselect-value {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .cselect-chevron {
+      inline-size: 14px;
+      block-size: 14px;
+      flex-shrink: 0;
+      color: var(--text-secondary);
+      transition: transform 0.16s ease;
+    }
+
+    .cselect-trigger[aria-expanded="true"] .cselect-chevron {
+      transform: rotate(180deg);
+    }
+
+    .cselect-menu {
+      margin: 0;
+      padding: 0.35rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.32);
+      min-inline-size: 180px;
+      max-block-size: 260px;
+      overflow-y: auto;
+      display: grid;
+      gap: 0.15rem;
+      inset: unset;
+    }
+
+    .cselect-menu:not(:popover-open) {
+      display: none;
+    }
+
+    .cselect-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      padding-block: 0.5rem;
+      padding-inline: 0.65rem;
+      border-radius: 8px;
+      border: 0;
+      background: transparent;
+      min-block-size: 34px;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      text-align: start;
+      inline-size: 100%;
+    }
+
+    .cselect-option:hover {
+      background-color: var(--bg-hover);
+      border-color: transparent;
+    }
+
+    .cselect-option[aria-selected="true"] {
+      background-color: var(--bg-control);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .cselect-check {
+      inline-size: 14px;
+      block-size: 14px;
+      opacity: 0;
+      flex-shrink: 0;
+    }
+
+    .cselect-option[aria-selected="true"] .cselect-check {
+      opacity: 1;
+    }
+
+    input[type="range"] {
+      inline-size: 100%;
+      min-block-size: 24px;
+      cursor: pointer;
+    }
+
+    .divider {
+      block-size: 1px;
+      background-color: var(--border);
+      margin-block: 0.1rem;
+    }
+
+    .status-banner {
+      margin-block-start: auto;
+      padding-block: 0.5rem;
+      padding-inline: 0.7rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-control);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="/logo.png" alt="Silent Eye logo" class="brand-logo" width="28" height="28">
+      <h1>Silent Eye</h1>
+    </div>
+    <div class="telemetry-strip">
+      <span id="battery-pill" class="pill">Bat: <strong>--%</strong></span>
+      <span id="temp-pill" class="pill">Temp: <strong>--°C</strong></span>
+      <span id="storage-pill" class="pill">Free: <strong>-- GB</strong></span>
+      <span id="wifi-pill" class="pill">Wi-Fi: <strong>-- dBm</strong></span>
+      <span id="ws-pill" class="pill" data-tone="warn">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="ws-label">Connecting</span>
+      </span>
+      <span id="camera-pill" class="pill">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="camera-status-label">Idle</span>
+      </span>
+    </div>
+  </header>
+
+  <main>
+    <section id="stage-card" class="stage-card" aria-label="Live camera preview">
+      <div id="stage-frame" class="stage-frame">
+        <video id="live-video" autoplay muted playsinline></video>
+        <div id="camera-off-badge" class="camera-off-badge" hidden>Camera Off (Server Active)</div>
+        <div id="focus-ring" class="focus-ring" aria-hidden="true"></div>
+      </div>
+      <div class="stage-footer">
+        <span id="stream-meta">Tap video to focus</span>
+        <div class="stage-actions">
+          <button id="mirror-btn" type="button" class="toggle-btn" aria-pressed="false">Mirror</button>
+          <button id="fit-btn" type="button" class="toggle-btn" aria-pressed="false">View: Fit</button>
+          <button id="rotate-btn" type="button">Rotate (0°)</button>
+          <button id="fullscreen-btn" type="button">Fullscreen</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="controls-panel" aria-label="Remote camera controls">
+      <p class="section-title">Capture &amp; Camera</p>
+
+      <div class="control-group">
+        <button id="record-btn" type="button" class="record-btn" aria-pressed="false">
+          Start Recording
+        </button>
+      </div>
+
+      <div class="split-2">
+        <button id="cam-power-btn" type="button" class="toggle-btn" aria-pressed="true">
+          Camera: On
+        </button>
+        <button id="switch-cam-btn" type="button">
+          Switch Lens
+        </button>
+      </div>
+
+      <div class="split-2">
+        <button id="night-btn" type="button" class="toggle-btn" aria-pressed="false">
+          Night: Off
+        </button>
+        <button id="af-btn" type="button" class="toggle-btn" aria-pressed="true">
+          Auto Focus: On
+        </button>
+      </div>
+
+      <div class="split-2">
+        <button id="stab-btn" type="button" class="toggle-btn" aria-pressed="true">
+          OIS/EIS: On
+        </button>
+        <button id="audio-btn" type="button" class="toggle-btn" aria-pressed="true">
+          System Mic: On
+        </button>
+      </div>
+
+      <div class="control-group">
+        <button id="live-audio-btn" type="button" class="toggle-btn" aria-pressed="false" style="width:100%">
+          Live Voice: Off
+        </button>
+      </div>
+
+      <div class="control-group">
+        <div class="control-row">
+          <label for="zoom-slider">Zoom</label>
+          <span id="zoom-readout" class="readout">1.00x</span>
+        </div>
+        <input id="zoom-slider" type="range" min="1" max="4" step="0.05" value="1">
+      </div>
+
+      <div class="control-group">
+        <div class="control-row">
+          <label for="ev-slider">Exposure (EV)</label>
+          <span id="ev-readout" class="readout">0.0 EV</span>
+        </div>
+        <input id="ev-slider" type="range" min="-2" max="2" step="0.5" value="0">
+      </div>
+
+      <div class="control-group">
+        <span class="field-label" id="iso-label">ISO Sensitivity</span>
+        <div id="iso-cselect" class="cselect-wrap"></div>
+      </div>
+
+      <div class="divider"></div>
+      <p class="section-title">Quality &amp; Stream</p>
+
+      <div class="split-2">
+        <div class="control-group">
+          <span class="field-label" id="res-label">Record Resolution</span>
+          <div id="res-cselect" class="cselect-wrap"></div>
+        </div>
+        <div class="control-group">
+          <span class="field-label" id="fps-label">Record FPS</span>
+          <div id="fps-cselect" class="cselect-wrap"></div>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <span class="field-label" id="preview-label">Laptop Preview Quality</span>
+        <div id="preview-cselect" class="cselect-wrap"></div>
+      </div>
+
+      <div class="divider"></div>
+      <p class="section-title">Phone Power &amp; Screen</p>
+
+      <div class="control-group">
+        <div class="control-row">
+          <label for="brightness-slider">Phone Screen Brightness</label>
+          <span id="brightness-readout" class="readout">40%</span>
+        </div>
+        <input id="brightness-slider" type="range" min="0" max="100" step="5" value="40">
+      </div>
+
+      <div id="feedback-banner" class="status-banner" aria-live="polite">
+        Connecting to camera server...
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    (() => {
+      const batteryPill = document.getElementById("battery-pill");
+      const tempPill = document.getElementById("temp-pill");
+      const storagePill = document.getElementById("storage-pill");
+      const wifiPill = document.getElementById("wifi-pill");
+      const wsPill = document.getElementById("ws-pill");
+      const wsLabel = document.getElementById("ws-label");
+      const cameraPill = document.getElementById("camera-pill");
+      const cameraStatusLabel = document.getElementById("camera-status-label");
+      const stageCard = document.getElementById("stage-card");
+      const stageFrame = document.getElementById("stage-frame");
+      const videoEl = document.getElementById("live-video");
+      const cameraOffBadge = document.getElementById("camera-off-badge");
+      const focusRing = document.getElementById("focus-ring");
+      const streamMeta = document.getElementById("stream-meta");
+      const mirrorBtn = document.getElementById("mirror-btn");
+      const fitBtn = document.getElementById("fit-btn");
+      const rotateBtn = document.getElementById("rotate-btn");
+      const fullscreenBtn = document.getElementById("fullscreen-btn");
+      const recordBtn = document.getElementById("record-btn");
+      const camPowerBtn = document.getElementById("cam-power-btn");
+      const switchCamBtn = document.getElementById("switch-cam-btn");
+      const nightBtn = document.getElementById("night-btn");
+      const afBtn = document.getElementById("af-btn");
+      const stabBtn = document.getElementById("stab-btn");
+      const audioBtn = document.getElementById("audio-btn");
+      const liveAudioBtn = document.getElementById("live-audio-btn");
+      const zoomSlider = document.getElementById("zoom-slider");
+      const zoomReadout = document.getElementById("zoom-readout");
+      const evSlider = document.getElementById("ev-slider");
+      const evReadout = document.getElementById("ev-readout");
+      const brightnessSlider = document.getElementById("brightness-slider");
+      const brightnessReadout = document.getElementById("brightness-readout");
+      const feedbackBanner = document.getElementById("feedback-banner");
+
+      // Custom accessible popover dropdown component
+      function createCustomSelect(containerId, labelId, options, initialValue, onChange) {
+        const host = document.getElementById(containerId);
+        const menuId = `${containerId}-menu`;
+
+        const trigger = document.createElement("button");
+        trigger.type = "button";
+        trigger.className = "cselect-trigger";
+        trigger.setAttribute("aria-haspopup", "listbox");
+        trigger.setAttribute("aria-expanded", "false");
+        trigger.setAttribute("aria-labelledby", labelId);
+        trigger.setAttribute("popovertarget", menuId);
+
+        const valueSpan = document.createElement("span");
+        valueSpan.className = "cselect-value";
+
+        const chevron = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        chevron.setAttribute("viewBox", "0 0 24 24");
+        chevron.setAttribute("fill", "none");
+        chevron.setAttribute("stroke", "currentColor");
+        chevron.setAttribute("stroke-width", "2.5");
+        chevron.setAttribute("aria-hidden", "true");
+        chevron.classList.add("cselect-chevron");
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+        path.setAttribute("points", "6 9 12 15 18 9");
+        chevron.appendChild(path);
+
+        trigger.append(valueSpan, chevron);
+
+        const menu = document.createElement("div");
+        menu.id = menuId;
+        menu.setAttribute("popover", "auto");
+        menu.setAttribute("role", "listbox");
+        menu.setAttribute("aria-labelledby", labelId);
+        menu.className = "cselect-menu";
+
+        let currentValue = String(initialValue);
+        const optionNodes = [];
+
+        function syncSelection(val) {
+          currentValue = String(val);
+          let matchedLabel = currentValue;
+          for (const item of optionNodes) {
+            const selected = item.value === currentValue;
+            item.btn.setAttribute("aria-selected", String(selected));
+            if (selected) matchedLabel = item.label;
+          }
+          valueSpan.textContent = matchedLabel;
+        }
+
+        for (const opt of options) {
+          const optBtn = document.createElement("button");
+          optBtn.type = "button";
+          optBtn.className = "cselect-option";
+          optBtn.setAttribute("role", "option");
+          optBtn.dataset.value = String(opt.value);
+
+          const textSpan = document.createElement("span");
+          textSpan.textContent = opt.label;
+
+          const check = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          check.setAttribute("viewBox", "0 0 24 24");
+          check.setAttribute("fill", "none");
+          check.setAttribute("stroke", "currentColor");
+          check.setAttribute("stroke-width", "2.6");
+          check.setAttribute("aria-hidden", "true");
+          check.classList.add("cselect-check");
+          const ckPath = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+          ckPath.setAttribute("points", "20 6 9 17 4 12");
+          check.appendChild(ckPath);
+
+          optBtn.append(textSpan, check);
+          optBtn.addEventListener("click", () => {
+            const nextVal = String(opt.value);
+            const changed = nextVal !== currentValue;
+            syncSelection(nextVal);
+            menu.hidePopover();
+            if (changed) onChange(nextVal);
+          });
+
+          menu.appendChild(optBtn);
+          optionNodes.push({ value: String(opt.value), label: opt.label, btn: optBtn });
+        }
+
+        menu.addEventListener("toggle", (ev) => {
+          const open = ev.newState === "open";
+          trigger.setAttribute("aria-expanded", String(open));
+          if (open) {
+            const rect = trigger.getBoundingClientRect();
+            menu.style.inlineSize = `${Math.max(rect.width, 190)}px`;
+            const spaceBelow = window.innerHeight - rect.bottom;
+            if (spaceBelow < 220 && rect.top > 220) {
+              menu.style.top = `${Math.max(8, rect.top - 6 - Math.min(260, optionNodes.length * 38 + 14))}px`;
+            } else {
+              menu.style.top = `${rect.bottom + 6}px`;
+            }
+            const left = Math.min(rect.left, window.innerWidth - Math.max(rect.width, 190) - 8);
+            menu.style.left = `${Math.max(8, left)}px`;
+          }
+        });
+
+        host.append(trigger, menu);
+        syncSelection(initialValue);
+
+        return {
+          get value() { return currentValue; },
+          setValue(v) { syncSelection(v); },
+          setDisabled(disabled) { trigger.disabled = Boolean(disabled); }
+        };
+      }
+
+      const isoSelect = createCustomSelect("iso-cselect", "iso-label", [
+        { value: "0", label: "Auto ISO" },
+        { value: "100", label: "ISO 100" },
+        { value: "200", label: "ISO 200" },
+        { value: "400", label: "ISO 400" },
+        { value: "800", label: "ISO 800" },
+        { value: "1600", label: "ISO 1600" },
+        { value: "3200", label: "ISO 3200" },
+        { value: "6400", label: "ISO 6400" }
+      ], "0", (val) => sendCommand({ command: "SET_ISO", iso: Number(val) }));
+
+      const recResSelect = createCustomSelect("res-cselect", "res-label", [
+        { value: "LOW", label: "480p SD" },
+        { value: "MEDIUM", label: "720p HD" },
+        { value: "HIGH", label: "1080p FHD" }
+      ], "MEDIUM", () => sendRecordConfig());
+
+      const recFpsSelect = createCustomSelect("fps-cselect", "fps-label", [
+        { value: "15", label: "15 FPS" },
+        { value: "24", label: "24 FPS" },
+        { value: "30", label: "30 FPS" },
+        { value: "60", label: "60 FPS" }
+      ], "30", () => sendRecordConfig());
+
+      const previewQualitySelect = createCustomSelect("preview-cselect", "preview-label", [
+        { value: "DIRECT", label: "Match Recording (Single Encode)" },
+        { value: "MEDIUM_480P", label: "480p Stream (Smooth 30 FPS)" },
+        { value: "LOW_360P", label: "360p Stream (Low BW 30 FPS)" },
+        { value: "ECO_KEYFRAMES", label: "Eco Keyframes (~1 FPS)" }
+      ], "DIRECT", (val) => sendCommand({ command: "SET_PREVIEW_QUALITY", quality: val }));
+
+      let controlWs = null;
+      let videoWs = null;
+      let controlReconnectAttempt = 0;
+      let latestState = null;
+      let zoomTimer = null;
+      let evTimer = null;
+      let brightnessTimer = null;
+      let recordingTimer = null;
+      let rotationDeg = 0;
+      let fillStage = false;
+      let mirrorPreview = false;
+      let focusRingTimer = null;
+
+      const MSEClass = window.MediaSource || window.ManagedMediaSource;
+      let mediaSource = null;
+      let sourceBuffer = null;
+      let appendQueue = [];
+      let currentCodec = null;
+      let objectUrl = null;
+      let mseInitSeq = 0;
+
+      function setBanner(text) {
+        feedbackBanner.textContent = text;
+      }
+
+      function fitAndRotateVideo() {
+        const availW = stageFrame.clientWidth;
+        const availH = stageFrame.clientHeight;
+        if (availW <= 0 || availH <= 0) return;
+
+        const srcW = videoEl.videoWidth || 1280;
+        const srcH = videoEl.videoHeight || 720;
+        const rotated = rotationDeg % 180 !== 0;
+        const effW = rotated ? srcH : srcW;
+        const effH = rotated ? srcW : srcH;
+
+        const scale = fillStage
+          ? Math.max(availW / effW, availH / effH)
+          : Math.min(availW / effW, availH / effH);
+
+        const drawW = Math.max(1, Math.round(srcW * scale));
+        const drawH = Math.max(1, Math.round(srcH * scale));
+
+        videoEl.style.width = `${drawW}px`;
+        videoEl.style.height = `${drawH}px`;
+        const scaleX = mirrorPreview ? -1 : 1;
+        videoEl.style.transform = `translate(-50%, -50%) rotate(${rotationDeg}deg) scaleX(${scaleX})`;
+        rotateBtn.textContent = `Rotate (${rotationDeg}°)`;
+        fitBtn.setAttribute("aria-pressed", String(fillStage));
+        fitBtn.textContent = fillStage ? "View: Fill" : "View: Fit";
+        mirrorBtn.setAttribute("aria-pressed", String(mirrorPreview));
+      }
+
+      new ResizeObserver(() => fitAndRotateVideo()).observe(stageFrame);
+      videoEl.addEventListener("loadedmetadata", fitAndRotateVideo);
+      videoEl.addEventListener("resize", fitAndRotateVideo);
+
+      function showFocusIndicator(clientX, clientY) {
+        const frameRect = stageFrame.getBoundingClientRect();
+        focusRing.style.left = `${clientX - frameRect.left}px`;
+        focusRing.style.top = `${clientY - frameRect.top}px`;
+        focusRing.classList.add("active");
+        clearTimeout(focusRingTimer);
+        focusRingTimer = setTimeout(() => focusRing.classList.remove("active"), 700);
+      }
+
+      stageFrame.addEventListener("click", (ev) => {
+        if (!latestState || latestState.status === "IDLE") return;
+        const rect = videoEl.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+
+        if (
+          ev.clientX < rect.left || ev.clientX > rect.right ||
+          ev.clientY < rect.top || ev.clientY > rect.bottom
+        ) {
+          return;
+        }
+
+        let vx = Math.min(1, Math.max(0, (ev.clientX - rect.left) / rect.width));
+        const vy = Math.min(1, Math.max(0, (ev.clientY - rect.top) / rect.height));
+        if (mirrorPreview) vx = 1 - vx;
+
+        let fx = vx;
+        let fy = vy;
+        if (rotationDeg === 90) {
+          fx = vy;
+          fy = 1 - vx;
+        } else if (rotationDeg === 180) {
+          fx = 1 - vx;
+          fy = 1 - vy;
+        } else if (rotationDeg === 270) {
+          fx = 1 - vy;
+          fy = vx;
+        }
+
+        showFocusIndicator(ev.clientX, ev.clientY);
+        sendCommand({ command: "FOCUS_AT", x: Number(fx.toFixed(4)), y: Number(fy.toFixed(4)) });
+      });
+
+      function resetMse(codec, initData) {
+        const seq = ++mseInitSeq;
+        appendQueue = [];
+        sourceBuffer = null;
+        currentCodec = codec;
+
+        if (objectUrl) {
+          URL.revokeObjectURL(objectUrl);
+          objectUrl = null;
+        }
+
+        if (!MSEClass) {
+          setBanner("MediaSource is not supported in this browser.");
+          return;
+        }
+
+        const mime = `video/mp4; codecs="${codec}"`;
+        if (!MSEClass.isTypeSupported(mime)) {
+          setBanner(`Unsupported H.264 MIME: ${mime}`);
+          return;
+        }
+
+        const ms = new MSEClass();
+        mediaSource = ms;
+        objectUrl = URL.createObjectURL(ms);
+        videoEl.src = objectUrl;
+
+        ms.addEventListener("sourceopen", () => {
+          if (seq !== mseInitSeq || ms.readyState !== "open") return;
+          try {
+            const sb = ms.addSourceBuffer(mime);
+            sb.mode = "segments";
+            sourceBuffer = sb;
+
+            sb.addEventListener("updateend", () => {
+              if (seq !== mseInitSeq) return;
+              trimOldBuffer(sb);
+              flushAppendQueue();
+            });
+
+            sb.addEventListener("error", () => {
+              if (seq === mseInitSeq) appendQueue = [];
+            });
+
+            appendQueue.push(initData);
+            flushAppendQueue();
+            videoEl.play().catch(() => {});
+          } catch (err) {
+            setBanner(`Decoder init failed: ${err.message}`);
+          }
+        }, { once: true });
+      }
+
+      function trimOldBuffer(sb) {
+        if (!sb || sb.updating || videoEl.buffered.length === 0) return;
+        const end = videoEl.buffered.end(videoEl.buffered.length - 1);
+        const start = videoEl.buffered.start(0);
+        const lag = end - videoEl.currentTime;
+
+        if (lag > 1.2) {
+          videoEl.currentTime = end - 0.12;
+          videoEl.playbackRate = 1.0;
+        } else if (lag > 0.35) {
+          videoEl.playbackRate = 1.06;
+        } else if (videoEl.playbackRate !== 1.0) {
+          videoEl.playbackRate = 1.0;
+        }
+
+        const keepFrom = end - 5.0;
+        if (keepFrom > start + 1.5) {
+          try {
+            sb.remove(start, keepFrom);
+          } catch (_) {}
+        }
+      }
+
+      function flushAppendQueue() {
+        if (!sourceBuffer || sourceBuffer.updating || mediaSource?.readyState !== "open") return;
+        if (appendQueue.length === 0) return;
+
+        if (appendQueue.length > 20) {
+          appendQueue.splice(0, appendQueue.length - 1);
+        }
+
+        const next = appendQueue.shift();
+        try {
+          sourceBuffer.appendBuffer(next);
+          if (videoEl.paused && videoEl.buffered.length > 0) {
+            videoEl.play().catch(() => {});
+          }
+        } catch (_) {
+          appendQueue = [];
+        }
+      }
+
+      function connectVideoWebSocket() {
+        const proto = location.protocol === "https:" ? "wss:" : "ws:";
+        videoWs = new WebSocket(`${proto}//${location.host}/ws/video`);
+        videoWs.binaryType = "arraybuffer";
+
+        videoWs.addEventListener("message", (event) => {
+          if (!(event.data instanceof ArrayBuffer)) return;
+          const bytes = new Uint8Array(event.data);
+          if (bytes.length < 3) return;
+
+          const tag = bytes[0];
+          if (tag === 0x01) {
+            const codecLen = bytes[1];
+            const codec = new TextDecoder().decode(bytes.subarray(2, 2 + codecLen));
+            const initBytes = bytes.subarray(2 + codecLen);
+            resetMse(codec, initBytes);
+          } else if (tag === 0x02) {
+            const fragBytes = bytes.subarray(2);
+            if (!sourceBuffer && currentCodec) return;
+            appendQueue.push(fragBytes);
+            flushAppendQueue();
+          }
+        });
+
+        videoWs.addEventListener("close", () => {
+          setTimeout(connectVideoWebSocket, 1000);
+        });
+
+        videoWs.addEventListener("error", () => {
+          videoWs?.close();
+        });
+      }
+
+      function formatDuration(ms) {
+        const totalSec = Math.max(0, Math.floor(ms / 1000));
+        const mins = String(Math.floor(totalSec / 60)).padStart(2, "0");
+        const secs = String(totalSec % 60).padStart(2, "0");
+        return `${mins}:${secs}`;
+      }
+
+      function updateRecordingClock() {
+        if (latestState && latestState.status === "RECORDING" && latestState.recordingStartedAtMs) {
+          const elapsed = Date.now() - latestState.recordingStartedAtMs;
+          cameraStatusLabel.textContent = `REC ${formatDuration(elapsed)}`;
+        }
+      }
+
+      function applyState(state) {
+        latestState = state;
+        const isIdle = state.status === "IDLE";
+        const isRecording = state.status === "RECORDING";
+        const isStreaming = state.status === "STREAMING";
+
+        // Telemetry updates
+        if (typeof state.batteryPercent === "number" && state.batteryPercent >= 0) {
+          const bolt = state.isCharging ? " ⚡" : "";
+          batteryPill.innerHTML = `Bat: <strong>${state.batteryPercent}%${bolt}</strong>`;
+          batteryPill.dataset.tone = state.batteryPercent <= 15 ? "warn" : "";
+        }
+        if (typeof state.temperatureC === "number" && state.temperatureC > 0) {
+          tempPill.innerHTML = `Temp: <strong>${state.temperatureC.toFixed(1)}°C</strong>`;
+          tempPill.dataset.tone = state.temperatureC >= 42 ? "warn" : "";
+        }
+        if (typeof state.freeStorageGb === "number" && state.freeStorageGb > 0) {
+          storagePill.innerHTML = `Free: <strong>${state.freeStorageGb.toFixed(1)} GB</strong>`;
+        }
+        if (typeof state.wifiRssiDbm === "number" && state.wifiRssiDbm !== 0) {
+          wifiPill.innerHTML = `Wi-Fi: <strong>${state.wifiRssiDbm} dBm</strong>`;
+        }
+
+        cameraPill.dataset.tone = isRecording ? "rec" : isStreaming ? "live" : "";
+        if (isRecording) {
+          updateRecordingClock();
+          if (!recordingTimer) {
+            recordingTimer = setInterval(updateRecordingClock, 500);
+          }
+        } else {
+          if (recordingTimer) {
+            clearInterval(recordingTimer);
+            recordingTimer = null;
+          }
+          cameraStatusLabel.textContent = isStreaming ? "Live" : "Camera Off";
+        }
+
+        const cameraOn = state.status !== "IDLE";
+        cameraOffBadge.hidden = cameraOn;
+        videoEl.hidden = !cameraOn;
+        camPowerBtn.setAttribute("aria-pressed", String(cameraOn));
+        camPowerBtn.textContent = cameraOn ? "Camera: On" : "Camera: Off";
+        camPowerBtn.disabled = state.serverRunning === false;
+
+        recordBtn.setAttribute("aria-pressed", String(isRecording));
+        recordBtn.textContent = isRecording ? "Stop Recording" : "Start Recording";
+        recordBtn.disabled = isIdle;
+        switchCamBtn.disabled = isIdle;
+
+        const nightOn = Boolean(state.nightModeEnabled);
+        nightBtn.setAttribute("aria-pressed", String(nightOn));
+        nightBtn.textContent = nightOn ? "Night: On" : "Night: Off";
+        nightBtn.disabled = isIdle;
+
+        const afOn = state.autoFocusEnabled !== false;
+        afBtn.setAttribute("aria-pressed", String(afOn));
+        afBtn.textContent = afOn ? "Auto Focus: On" : "Auto Focus: Off";
+        afBtn.disabled = isIdle;
+
+        const stabOn = state.stabilizationEnabled !== false;
+        stabBtn.setAttribute("aria-pressed", String(stabOn));
+        stabBtn.textContent = stabOn ? "OIS/EIS: On" : "OIS/EIS: Off";
+        stabBtn.disabled = isIdle;
+
+        const audioOn = state.audioEnabled !== false;
+        audioBtn.setAttribute("aria-pressed", String(audioOn));
+        audioBtn.textContent = audioOn ? "System Mic: On" : "System Mic: Muted";
+        audioBtn.disabled = isRecording;
+
+        const liveVoiceOn = Boolean(state.liveAudioEnabled) && audioOn && !isIdle;
+        liveAudioBtn.setAttribute("aria-pressed", String(liveVoiceOn));
+        liveAudioBtn.textContent = liveVoiceOn ? "Live Voice: On" : "Live Voice: Off";
+        liveAudioBtn.disabled = isIdle || !audioOn;
+        syncLiveAudioSocket(liveVoiceOn);
+
+        const minZ = Number(state.minZoomRatio || 1);
+        const maxZ = Number(state.maxZoomRatio || 1);
+        const curZ = Number(state.zoomRatio || 1);
+        zoomSlider.min = String(minZ);
+        zoomSlider.max = String(Math.max(minZ, maxZ));
+        zoomSlider.disabled = isIdle || maxZ <= minZ;
+        if (document.activeElement !== zoomSlider) {
+          zoomSlider.value = String(curZ);
+        }
+        zoomReadout.textContent = `${curZ.toFixed(2)}x`;
+
+        const curEv = Number(state.evCompensation || 0);
+        evSlider.disabled = isIdle || (state.iso > 0);
+        if (document.activeElement !== evSlider) {
+          evSlider.value = String(curEv);
+        }
+        evReadout.textContent = `${curEv >= 0 ? "+" : ""}${curEv.toFixed(1)} EV`;
+
+        const curB = Number(state.screenBrightness ?? 40);
+        if (document.activeElement !== brightnessSlider) {
+          brightnessSlider.value = String(curB);
+        }
+        brightnessReadout.textContent = `${curB}%`;
+
+        isoSelect.setValue(String(state.iso || 0));
+        isoSelect.setDisabled(isIdle);
+
+        recResSelect.setValue(state.recordResolution || "MEDIUM");
+        recResSelect.setDisabled(isIdle || isRecording);
+
+        recFpsSelect.setValue(String(state.recordFps || 30));
+        recFpsSelect.setDisabled(isIdle || isRecording);
+
+        previewQualitySelect.setValue(state.previewQuality || "DIRECT");
+        previewQualitySelect.setDisabled(isIdle);
+
+        const facing = state.lensFacing === "FRONT" ? "Front" : "Back";
+        const isoTag = state.iso > 0 ? `ISO ${state.iso}` : "Auto ISO";
+        const mode = state.singleHardwareEncodeActive ? "Single HW" : "Dual HW";
+        streamMeta.textContent =
+          `${facing} • ${state.recordResolutionLabel} @ ${state.actualFps} FPS • ${isoTag} • ${mode}`;
+
+        if (state.lastError) {
+          setBanner(`Error: ${state.lastError}`);
+        } else if (state.lastSavedFile) {
+          setBanner(`Saved: Movies/SilentEye/${state.lastSavedFile}`);
+        } else if (isStreaming || isRecording) {
+          setBanner(`Connected (${state.ipAddress}:${state.port})`);
+        }
+      }
+
+      async function sendCommand(payload) {
+        if (controlWs && controlWs.readyState === WebSocket.OPEN) {
+          controlWs.send(JSON.stringify(payload));
+          return;
+        }
+        try {
+          const res = await fetch("/api/command", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (data.message) setBanner(data.message);
+        } catch (err) {
+          setBanner(`Command error: ${err.message}`);
+        }
+      }
+
+      function connectControlWebSocket() {
+        const proto = location.protocol === "https:" ? "wss:" : "ws:";
+        controlWs = new WebSocket(`${proto}//${location.host}/ws`);
+
+        controlWs.addEventListener("open", () => {
+          controlReconnectAttempt = 0;
+          wsPill.dataset.tone = "live";
+          wsLabel.textContent = "Connected";
+        });
+
+        controlWs.addEventListener("message", (event) => {
+          try {
+            const msg = JSON.parse(event.data);
+            if (msg.type === "STATE") {
+              applyState(msg);
+            } else if ((msg.type === "ACK" || msg.type === "ERROR") && msg.message) {
+              setBanner(msg.ok ? msg.message : `Notice: ${msg.message}`);
+            }
+          } catch (_) {}
+        });
+
+        controlWs.addEventListener("close", () => {
+          wsPill.dataset.tone = "warn";
+          wsLabel.textContent = "Reconnecting";
+          const delayMs = Math.min(5000, 500 * Math.pow(1.5, controlReconnectAttempt++));
+          setTimeout(connectControlWebSocket, delayMs);
+        });
+
+        controlWs.addEventListener("error", () => {
+          controlWs?.close();
+        });
+      }
+
+      function sendRecordConfig() {
+        sendCommand({
+          command: "SET_RECORD_CONFIG",
+          resolution: recResSelect.value,
+          fps: Number(recFpsSelect.value)
+        });
+      }
+
+      recordBtn.addEventListener("click", () => {
+        const recording = latestState?.status === "RECORDING";
+        sendCommand({ command: recording ? "STOP_RECORD" : "START_RECORD" });
+      });
+
+      camPowerBtn.addEventListener("click", () => {
+        const isCamOn = latestState?.status !== "IDLE";
+        sendCommand({ command: "SET_CAMERA_POWER", enabled: !isCamOn });
+      });
+
+      switchCamBtn.addEventListener("click", () => {
+        sendCommand({ command: "SWITCH_CAMERA" });
+      });
+
+      nightBtn.addEventListener("click", () => {
+        const next = !(latestState?.nightModeEnabled);
+        sendCommand({ command: "SET_NIGHT_MODE", enabled: next });
+      });
+
+      afBtn.addEventListener("click", () => {
+        const current = latestState?.autoFocusEnabled !== false;
+        sendCommand({ command: "SET_AUTO_FOCUS", enabled: !current });
+      });
+
+      stabBtn.addEventListener("click", () => {
+        const current = latestState?.stabilizationEnabled !== false;
+        sendCommand({ command: "SET_STABILIZATION", enabled: !current });
+      });
+
+      let audioWs = null;
+      let audioCtx = null;
+      let nextAudioTime = 0;
+
+      function ensureAudioContext() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) {
+            audioCtx = new Ctx({ sampleRate: 44100 });
+          }
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      function syncLiveAudioSocket(shouldRun) {
+        if (shouldRun && !audioWs) {
+          ensureAudioContext();
+          const proto = location.protocol === "https:" ? "wss:" : "ws:";
+          const ws = new WebSocket(`${proto}//${location.host}/ws/audio`);
+          ws.binaryType = "arraybuffer";
+          nextAudioTime = 0;
+          ws.onmessage = (ev) => {
+            if (!(ev.data instanceof ArrayBuffer) || !audioCtx) return;
+            const int16 = new Int16Array(ev.data);
+            if (int16.length === 0) return;
+            const buf = audioCtx.createBuffer(1, int16.length, 44100);
+            const ch = buf.getChannelData(0);
+            for (let i = 0; i < int16.length; i++) {
+              ch[i] = int16[i] / 32768.0;
+            }
+            const src = audioCtx.createBufferSource();
+            src.buffer = buf;
+            src.connect(audioCtx.destination);
+            const now = audioCtx.currentTime;
+            if (nextAudioTime < now || nextAudioTime > now + 0.35) {
+              nextAudioTime = now + 0.04;
+            }
+            src.start(nextAudioTime);
+            nextAudioTime += buf.duration;
+          };
+          ws.onclose = () => {
+            if (audioWs === ws) audioWs = null;
+          };
+          audioWs = ws;
+        } else if (!shouldRun && audioWs) {
+          try { audioWs.close(); } catch (_) {}
+          audioWs = null;
+          nextAudioTime = 0;
+        }
+      }
+
+      audioBtn.addEventListener("click", () => {
+        const current = latestState?.audioEnabled !== false;
+        sendCommand({ command: "SET_AUDIO_ENABLED", enabled: !current });
+      });
+
+      liveAudioBtn.addEventListener("click", () => {
+        const current = Boolean(latestState?.liveAudioEnabled);
+        if (!current) {
+          ensureAudioContext();
+        }
+        sendCommand({ command: "SET_LIVE_AUDIO_ENABLED", enabled: !current });
+      });
+
+      zoomSlider.addEventListener("input", () => {
+        const val = Number(zoomSlider.value);
+        zoomReadout.textContent = `${val.toFixed(2)}x`;
+        clearTimeout(zoomTimer);
+        zoomTimer = setTimeout(() => {
+          sendCommand({ command: "SET_ZOOM", zoom: val });
+        }, 70);
+      });
+
+      evSlider.addEventListener("input", () => {
+        const val = Number(evSlider.value);
+        evReadout.textContent = `${val >= 0 ? "+" : ""}${val.toFixed(1)} EV`;
+        clearTimeout(evTimer);
+        evTimer = setTimeout(() => {
+          sendCommand({ command: "SET_EV", ev: val });
+        }, 70);
+      });
+
+      brightnessSlider.addEventListener("input", () => {
+        const val = Number(brightnessSlider.value);
+        brightnessReadout.textContent = `${val}%`;
+        clearTimeout(brightnessTimer);
+        brightnessTimer = setTimeout(() => {
+          sendCommand({ command: "SET_SCREEN_BRIGHTNESS", brightness: val });
+        }, 70);
+      });
+
+      mirrorBtn.addEventListener("click", () => {
+        mirrorPreview = !mirrorPreview;
+        fitAndRotateVideo();
+      });
+
+      fitBtn.addEventListener("click", () => {
+        fillStage = !fillStage;
+        fitAndRotateVideo();
+      });
+
+      rotateBtn.addEventListener("click", () => {
+        rotationDeg = (rotationDeg + 90) % 360;
+        fitAndRotateVideo();
+      });
+
+      fullscreenBtn.addEventListener("click", async () => {
+        try {
+          if (document.fullscreenElement) {
+            await document.exitFullscreen();
+          } else {
+            await stageCard.requestFullscreen();
+          }
+        } catch (err) {
+          setBanner(`Fullscreen unavailable: ${err.message}`);
+        }
+      });
+
+      document.addEventListener("fullscreenchange", () => {
+        fullscreenBtn.textContent = document.fullscreenElement ? "Exit Fullscreen" : "Fullscreen";
+        requestAnimationFrame(fitAndRotateVideo);
+      });
+
+      window.addEventListener("resize", () => {
+        requestAnimationFrame(fitAndRotateVideo);
+      });
+
+      connectControlWebSocket();
+      connectVideoWebSocket();
+    })();
+  </script>
+</body>
+</html>

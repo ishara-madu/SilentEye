@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">Silent Eye</string>
+    <string name="wifi_unavailable">Wi-Fi not connected (0.0.0.0:8080)</string>
+    <string name="action_start">Start</string>
+    <string name="action_stop">Stop</string>
+    <string name="action_pause_short">Pause</string>
+    <string name="notification_channel_name">Power &amp; Battery Service</string>
+    <string name="notification_channel_description">Background battery and thermal power management</string>
+    <string name="notification_decoy_title">Battery Optimization</string>
+    <string name="notification_decoy_text">Background power management active</string>
+    <string name="permission_camera_required">Camera permission is required.</string>
+</resources>

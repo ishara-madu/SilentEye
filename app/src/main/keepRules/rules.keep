@@ -1,0 +1,12 @@
+# Add project specific R8 rules here.
+# AGP will combine all keep rule files in src/main/keepRules to pass to R8
+#
+# For more details, see
+#   https://d.android.com/r/tools/r8/keep-rules
+
+-keep class com.pixeleye.silenteye.server.RustServerBridge { *; }
+-keep interface com.pixeleye.silenteye.server.RustServerBridge$NativeCallback { *; }
+-keep class * implements com.pixeleye.silenteye.server.RustServerBridge$NativeCallback { *; }
+-keep class com.pixeleye.silenteye.model.** { *; }
+-keep class com.pixeleye.silenteye.service.SilentEyeService { *; }
+-keep class com.pixeleye.silenteye.ui.MainActivity { *; }

@@ -1,0 +1,19 @@
+[package]
+name = "silenteye_core"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "silenteye_core"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+android_logger = "0.15"
+axum = { version = "0.8", features = ["ws"] }
+bytes = "1.10"
+futures-util = "0.3"
+jni = "0.22"
+log = "0.4"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tokio = { version = "1.45", features = ["rt-multi-thread", "net", "sync", "time", "macros"] }
